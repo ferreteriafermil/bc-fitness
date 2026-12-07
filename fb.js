@@ -27,7 +27,7 @@ async function resolver(u){stopSubs();Object.assign(A,{who:null,me:null,ob:null,
     if(d&&d.uid===u.uid){ME.rol='entrenador';S.entrenadores=[{id:c,...d}]}
     else{d=await tg('clientes/'+c);if(d&&d.uid===u.uid){ME.rol='cliente';S.clientes=[{id:c,...d}];if(d.entrenador){const t=await tg('entrenadores/'+d.entrenador);if(t)S.entrenadores=[{id:d.entrenador,...t}]}}}}
   if(AU.currentUser!==u)return;
-  if(!ME.rol){ME.pend=true;FS.doc('solicitudes/'+c).set({uid:u.uid,fecha:new Date().toISOString()}).catch(()=>{});render();return}
+  if(!ME.rol){pendiente(u,c);return}
   startRole()}
 vLogin=function(){const L='<img src="logo.png" alt="BC Fitness">',big='style="font-size:16px;color:#ddd"';
   if(BOOT===null)return '<div class="lg">'+L+'<p class="hint" '+big+'>Conectando…</p></div>';
@@ -71,7 +71,12 @@ FS.doc('config/admin').get().then(s=>{BOOT=!s.exists;render()}).catch(()=>{BOOT=
 
 /* Avisos en rojo al entrar, clave puesta por recepción y solicitudes más visibles */
 const _vLogin=vLogin;
-vLogin=function(){const h=_vLogin();return A.err?h.replace('<button class="ab"','<p class="lerr" role="alert">'+esc(A.err)+'</p><button class="ab"'):h};
+vLogin=function(){let h=_vLogin();if(ME&&ME.pend&&ME.sol)h=h.replace('<button class="ab" data-act="aRecheck">','<p class="'+(ME.sol==='ok'?'hint':'lerr')+'" style="font-size:16px">'+(ME.sol==='ok'?'Solicitud enviada a recepción. Esta pantalla se actualiza sola cuando te aprueben.':ME.sol==='enviando'?'Enviando tu solicitud a recepción…':'No se pudo enviar la solicitud ('+esc(ME.sol)+'). Muestra este mensaje en recepción: pueden ponerte una clave nueva.')+'</p><button class="ab" data-act="aRecheck">');return A.err?h.replace('<button class="ab"','<p class="lerr" role="alert">'+esc(A.err)+'</p><button class="ab"'):h};
+let pendT=null;
+function pendiente(u,c){ME.pend=true;ME.sol='enviando';render();
+  FS.doc('solicitudes/'+c).set({uid:u.uid,fecha:new Date().toISOString()}).then(()=>{if(ME&&ME.pend){ME.sol='ok';render()}}).catch(e=>{if(ME&&ME.pend){ME.sol=(e&&e.code)||'error';render()}});
+  clearInterval(pendT);pendT=setInterval(async()=>{if(!ME||!ME.pend||AU.currentUser!==u){clearInterval(pendT);return}
+    for(const k of ['clientes','entrenadores','staff']){try{const d=await FS.doc(k+'/'+c).get();if(d.exists&&d.data().uid===u.uid){clearInterval(pendT);resolver(u);return}}catch(e){}}},8000)}
 const fallo=m=>{A.err=m;render()};
 document.addEventListener('input',e=>{if(A.err&&e.target.dataset.a){A.err='';const p=document.querySelector('.lerr');if(p)p.remove()}});
 let PW=null;

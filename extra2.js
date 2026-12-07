@@ -71,4 +71,19 @@ Object.assign(acts,{
   taClr(k){if(k==='cob')F.cid='';else if(k==='ven')V.cedula='';else TAS[k]='';render();setTimeout(()=>{const i=$('#ta-'+k);if(i)i.focus()},30)},
   async teAdd(tid){const c=cli(TAS.te);if(!c){toast('Busca y elige primero al cliente.');return}try{await store.upd('clientes',c.id,{entrenador:tid});TAS.te='';toast(c.nombre+' ahora entrena con '+nomEnt(tid)+'.');render()}catch(e){toast('No se pudo agregar.')}}
 });
+/* Centro de avisos para recepción y administración */
+const nAvisos=()=>S.solicitudes.length;
+const _avTab=['avisos','Avisos'];Object.defineProperty(_avTab,1,{get(){const n=nAvisos();return 'Avisos'+(n?' ('+n+')':'')}});
+const _avTab2=['avisos','Avisos'];Object.defineProperty(_avTab2,1,{get(){const n=nAvisos();return 'Avisos'+(n?' ('+n+')':'')}});
+TABS.rec.splice(1,0,_avTab);TABS.adm.splice(1,0,_avTab2);ICON.avisos='<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>';TIT.avisos='Centro de avisos';
+const quienSol=id=>{for(const k of ['clientes','entrenadores','staff']){const x=S[k].find(y=>y.id===id);if(x)return{n:x.nombre,k}}return null};
+views.avisos=()=>{const h=today(),sol=S.solicitudes,pv=S.clientes.filter(c=>c.vence&&c.vence>=h&&c.vence<=addDays(h,1)),bajo=S.productos.filter(p=>p.stock<=(p.minimo||0));
+  return '<section class="panel'+(sol.length?' det':'')+'"><h2>Personas que esperan aprobación · '+sol.length+'</h2><p class="note">Crearon su clave en la app. Aprueba solo si confirmas que es la persona. Aparecen aquí al momento, sin recargar.</p>'+(sol.length?'<div class="list">'+sol.map(s=>{const q=quienSol(s.id);return '<div class="item">'+av(q?q.n:'?')+'<div class="who">'+esc(q?q.n:'Cédula que no está inscrita')+'<small>C.I. '+esc(s.id)+(q?' · '+({clientes:'Cliente',entrenadores:'Entrenador',staff:'Recepción'}[q.k]):'')+' · pidió acceso el '+fdate((s.fecha||'').slice(0,10))+'</small></div>'+(q?'<button class="btn p" data-act="solOk" data-id="'+esc(s.id)+'">Aprobar</button>':'')+'<button class="btn" data-act="solNo" data-id="'+esc(s.id)+'">Rechazar</button></div>'}).join('')+'</div>':'<p class="empty">Nadie está esperando aprobación.</p>')+'</section>'+
+  '<section class="panel"><h2>Vencen hoy o mañana · '+pv.length+'</h2>'+(pv.length?'<div class="list">'+pv.map(c=>{const l=waRen(c);return '<div class="item">'+av(c.nombre)+'<div class="who">'+esc(c.nombre)+'<small>Vence el '+fdate(c.vence)+'</small></div>'+(l?'<a class="btn" href="'+esc(l)+'" target="_blank" rel="noopener">Recordar por WhatsApp</a>':'')+'<button class="btn" data-act="cobrar" data-id="'+c.id+'">Cobrar</button></div>'}).join('')+'</div>':'<p class="empty">Ninguna mensualidad vence hoy ni mañana.</p>')+'</section>'+
+  '<section class="panel"><h2>Productos por agotarse · '+bajo.length+'</h2>'+(bajo.length?'<div class="list">'+bajo.map(p=>'<div class="item"><div class="who">'+esc(p.nombre)+'</div><span class="pill '+(p.stock>0?'warn':'bad')+'">Quedan '+p.stock+'</span></div>').join('')+'</div>':'<p class="empty">Hay existencia de todos los productos.</p>')+'</section>'};
+const _vHoy3=views.hoy;
+views.hoy=()=>(nAvisos()?'<section class="panel det"><div class="row" style="align-items:center"><div class="who" style="flex:1"><b>'+nAvisos()+(nAvisos()===1?' persona espera':' personas esperan')+' aprobación para entrar a la app.</b></div><button class="btn p" data-act="irAvisos">Ver avisos</button></div></section>':'')+_vHoy3();
+acts.irAvisos=()=>{tab='avisos';render();window.scrollTo(0,0)};
+const _render3=render;
+render=function(){_render3();try{const n=typeof ME!=='undefined'&&ME&&(ME.rol==='admin'||ME.rol==='recepcion')?nAvisos():0;document.title=(n?'('+n+') ':'')+'BC Fitness'}catch(e){}};
 render();
