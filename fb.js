@@ -27,7 +27,7 @@ async function resolver(u){stopSubs();Object.assign(A,{who:null,me:null,ob:null,
     if(d&&d.uid===u.uid){ME.rol='entrenador';S.entrenadores=[{id:c,...d}]}
     else{d=await tg('clientes/'+c);if(d&&d.uid===u.uid){ME.rol='cliente';S.clientes=[{id:c,...d}];if(d.entrenador){const t=await tg('entrenadores/'+d.entrenador);if(t)S.entrenadores=[{id:d.entrenador,...t}]}}}}
   if(AU.currentUser!==u)return;
-  if(!ME.rol){ME.pend=true;render();return}
+  if(!ME.rol){ME.pend=true;FS.doc('solicitudes/'+c).set({uid:u.uid,fecha:new Date().toISOString()}).catch(()=>{});render();return}
   startRole()}
 vLogin=function(){const L='<img src="logo.png" alt="BC Fitness">',big='style="font-size:16px;color:#ddd"';
   if(BOOT===null)return '<div class="lg">'+L+'<p class="hint" '+big+'>Conectando…</p></div>';
@@ -64,7 +64,37 @@ function solPanel(cols){const ls=S.solicitudes.map(s=>{for(const k of cols){cons
   return ls.length?'<section class="panel"><h2>Solicitudes de acceso a la app</h2><p class="note">Estas personas ya crearon su clave. Aprueba solo si confirmas que es la persona.</p><div class="list">'+ls.map(x=>'<div class="item">'+av(x.n)+'<div class="who">'+esc(x.n)+'<small>C.I. '+esc(x.s.id)+' · '+({clientes:'Cliente',entrenadores:'Entrenador',staff:'Recepción'}[x.k])+'</small></div><button class="btn p" data-act="solOk" data-id="'+esc(x.s.id)+'">Aprobar</button><button class="btn" data-act="solNo" data-id="'+esc(x.s.id)+'">Rechazar</button></div>').join('')+'</div></section>':''}
 const _vCli=views.clientes,_vEnt=views.entren;
 views.clientes=()=>solPanel(['clientes'])+_vCli();
-views.entren=()=>solPanel(['entrenadores','staff'])+_vEnt()+'<section class="panel"><h2>Recepcionistas</h2><div class="row"><div class="f"><label for="st-n">Nombre y apellido</label><input id="st-n"></div><div class="f"><label for="st-c">Cédula</label><input id="st-c" inputmode="numeric"></div><button class="btn p" data-act="staffAdd">Registrar</button></div><p class="note">Cada recepcionista crea su clave al entrar y tú apruebas su acceso aquí.</p>'+(S.staff.length?'<div class="list">'+S.staff.map(x=>'<div class="item">'+av(x.nombre)+'<div class="who">'+esc(x.nombre)+'<small>C.I. '+esc(x.id)+' · '+(x.rol==='admin'?'Administración':'Recepción')+'</small></div><span class="pill '+(x.uid?'ok':'warn')+'">'+(x.uid?'Con acceso':'Sin acceso todavía')+'</span>'+(x.rol==='admin'?'':'<button class="btn" data-act="resetClave" data-id="s'+esc(x.id)+'">Restablecer clave</button>')+'</div>').join('')+'</div>':'')+'</section>';
+views.entren=()=>solPanel(['entrenadores','staff'])+_vEnt()+'<section class="panel"><h2>Recepcionistas</h2><div class="row"><div class="f"><label for="st-n">Nombre y apellido</label><input id="st-n"></div><div class="f"><label for="st-c">Cédula</label><input id="st-c" inputmode="numeric"></div><button class="btn p" data-act="staffAdd">Registrar</button></div><p class="note">Con “Poner clave nueva” le creas la clave tú y entra de inmediato. Si la crea la persona, apruebas su acceso arriba.</p>'+(S.staff.length?'<div class="list">'+S.staff.map(x=>'<div class="item">'+av(x.nombre)+'<div class="who">'+esc(x.nombre)+'<small>C.I. '+esc(x.id)+' · '+(x.rol==='admin'?'Administración':'Recepción')+'</small></div><span class="pill '+(x.uid?'ok':'warn')+'">'+(x.uid?'Con acceso':'Sin acceso todavía')+'</span>'+(x.rol==='admin'?'':'<button class="btn" data-act="resetClave" data-id="s'+esc(x.id)+'">Poner clave nueva</button>')+'</div>').join('')+'</div>':'')+'</section>';
 const _te=TABS.adm.find(t=>t[0]==='entren');if(_te)_te[1]='Equipo';TIT.entren='Equipo';
 AU.onAuthStateChanged(u=>resolver(u));
 FS.doc('config/admin').get().then(s=>{BOOT=!s.exists;render()}).catch(()=>{BOOT='error';render()});
+
+/* Avisos en rojo al entrar, clave puesta por recepción y solicitudes más visibles */
+const _vLogin=vLogin;
+vLogin=function(){const h=_vLogin();return A.err?h.replace('<button class="ab"','<p class="lerr" role="alert">'+esc(A.err)+'</p><button class="ab"'):h};
+const fallo=m=>{A.err=m;render()};
+document.addEventListener('input',e=>{if(A.err&&e.target.dataset.a){A.err='';const p=document.querySelector('.lerr');if(p)p.remove()}});
+let PW=null;
+async function ponerClave(col,id,pass){let v=(await accV(id))||0;const aux=firebase.apps.find(a=>a.name==='aux')||firebase.initializeApp(firebase.app().options,'aux');let uid='';
+  for(let i=0;i<4&&!uid;i++){v++;try{uid=(await aux.auth().createUserWithEmailAndPassword(mailOf(id,v),pass)).user.uid}catch(e){if(!e||e.code!=='auth/email-already-in-use')throw e}}
+  if(!uid)throw new Error('sin cuenta');try{await aux.auth().signOut()}catch(e){}
+  await FS.doc(col+'/'+id).update({uid});await FS.doc('acc/'+id).set({v});FS.doc('solicitudes/'+id).delete().catch(()=>{})}
+function clavePanel(){return PW?'<section class="panel det"><h2>Clave nueva para '+esc(PW.nombre)+'</h2><p class="note">Escribe una clave de 6 caracteres o más y entrégasela a la persona. Podrá entrar de inmediato con su cédula y esa clave, sin esperar aprobación.</p><div class="row"><div class="f"><label for="pw-n">Clave nueva</label><input id="pw-n" autocomplete="off"></div><button class="btn p" data-act="pwOk">Guardar clave</button><button class="btn" data-act="pwNo">Cancelar</button></div></section>':''}
+Object.assign(acts,{
+  async aLogin(){const c=dig(A.f.user),p=A.f.pass||'';if(!c||!p){fallo('Escribe tu cédula y tu clave.');return}
+    try{const v=await accV(c);if(!v){fallo('Esa cédula no está registrada. Pide en recepción que te inscriban.');return}await AU.signInWithEmailAndPassword(mailOf(c,v),p);A.f={};A.err=''}
+    catch(e){fallo(e&&e.code==='auth/network-request-failed'?'No hay conexión a internet. Revisa tu conexión e intenta de nuevo.':e&&e.code==='auth/too-many-requests'?'Demasiados intentos. Espera unos minutos o pide una clave nueva en recepción.':'La cédula o la clave no son correctas. Si olvidaste tu clave, pide una nueva en recepción.')}},
+  async aPrimera(){const c=dig(A.f.user);if(!c){fallo('Escribe primero tu cédula.');return}try{const v=await accV(c);if(!v){fallo('Esa cédula no está registrada. Pide en recepción que te inscriban.');return}A.err='';A.crear={ced:c,v};A.f.p1='';A.f.p2='';render()}catch(e){fallo('No se pudo comprobar. Revisa tu conexión.')}},
+  async aCrear(){const q=A.crear,a=A.f.p1||'',b=A.f.p2||'';if(a.length<6){fallo('La clave debe tener al menos 6 caracteres.');return}if(a!==b){fallo('Las dos claves no coinciden.');return}
+    try{const r=await AU.createUserWithEmailAndPassword(mailOf(q.ced,q.v),a);A.f={};A.err='';FS.doc('solicitudes/'+q.ced).set({uid:r.user.uid,fecha:new Date().toISOString()}).catch(()=>{});toast('Clave creada. Avisa en recepción para que aprueben tu acceso.')}
+    catch(e){fallo(e&&e.code==='auth/email-already-in-use'?'Ya tienes una clave creada. Vuelve y escríbela para entrar; si la olvidaste, pide una nueva en recepción.':'No se pudo crear la clave. Intenta de nuevo.')}},
+  resetClave(x){const col={c:'clientes',e:'entrenadores',s:'staff'}[x[0]],id=x.slice(1),p=(S[col]||[]).find(y=>y.id===id);if(!p)return;PW={col,id,nombre:p.nombre};if(col==='clientes'){role='rec';tab='clientes'}render();window.scrollTo(0,0)},
+  pwNo(){PW=null;render()},
+  async pwOk(){const p=$('#pw-n').value.trim();if(p.length<6){toast('La clave debe tener al menos 6 caracteres.');return}
+    try{await ponerClave(PW.col,PW.id,p);toast('Clave guardada. '+PW.nombre+' ya puede entrar con su cédula y esa clave.');PW=null;render()}
+    catch(e){toast(e&&e.code==='permission-denied'?'Solo administración puede cambiar la clave del equipo.':'No se pudo guardar la clave. Intenta de nuevo.')}}
+});
+const _vCli2=views.clientes,_vEnt2=views.entren,_vRes2=views.resumen;
+views.clientes=()=>clavePanel()+_vCli2();
+views.entren=()=>clavePanel()+_vEnt2();
+views.resumen=()=>solPanel(['clientes','entrenadores','staff'])+_vRes2();

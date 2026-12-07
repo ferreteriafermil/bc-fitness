@@ -210,3 +210,5 @@ span.chk{flex:none}
 .det{border-color:var(--accent);border-width:2px}
 .nps{display:flex;flex-wrap:wrap;gap:6px}
 #app .nps .pl{padding:10px 0;width:46px;text-align:center}
+
+.lerr{color:#ff7b7b;font-weight:600;font-size:17px;text-align:center;margin:0;background:rgba(255,80,80,.14);border:1px solid #ff6b6b;border-radius:12px;padding:12px}
