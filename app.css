@@ -216,7 +216,7 @@ span.chk{flex:none}
 /* Buscador de clientes */
 .tasel,.tai{display:flex;gap:12px;align-items:center}
 .tasel{border:2px solid var(--ok);border-radius:10px;padding:8px 10px;background:var(--bg)}
-.tasel span,.tai span{display:grid;flex:1;min-width:0}
+.tasel>span:not(.av),.tai>span:not(.av){display:grid;flex:1;min-width:0}
 .tasel small,.tai small{color:var(--muted)}
 .tal{display:grid;gap:4px;margin-top:4px}
 .tai{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;color:inherit;font:inherit}
