@@ -58,6 +58,11 @@ service cloud.firestore {
       allow update: if isStaff() || (miembro() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reac', 'votos']));
       allow delete: if isStaff();
     }
+    match /sugerencias/{d} {
+      allow create: if miembro();
+      allow read, update, delete: if isAdmin();
+    }
+    match /asistEnt/{d} { allow read, write: if isStaff(); }
     match /productos/{d} {
       allow read, update: if isStaff();
       allow create, delete: if isAdmin();

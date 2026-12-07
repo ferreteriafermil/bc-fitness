@@ -198,3 +198,15 @@ span.chk{flex:none}
   #print .panel{break-inside:avoid-page}
   #print .scroll{overflow:visible}
 }
+
+/* Panel de recepción */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.cc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start}
+.cc.in{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.cn{display:flex;gap:12px;align-items:center;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit;padding:0}
+.cn span{display:grid;min-width:0}
+.cn b{font-size:18px}
+.cn small{color:var(--muted)}
+.det{border-color:var(--accent);border-width:2px}
+.nps{display:flex;flex-wrap:wrap;gap:6px}
+#app .nps .pl{padding:10px 0;width:46px;text-align:center}

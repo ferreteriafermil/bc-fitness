@@ -243,7 +243,7 @@ const acts={
     const partes=F.partes.filter(p=>num(p.monto)>0).map(p=>({m:p.m,monto:num(p.monto),usd:MET[p.m][1]==='Bs'?num(p.monto)/tz:num(p.monto),ref:(p.ref||'').trim()}));
     $('#btnPago').disabled=true;
     try{await store.add('pagos',{cid:c.id,nombre:c.nombre,plan:F.plan,cant:t.cant,total:t.total,desc:t.desc,motivo:t.desc?F.motivo:'',nota:F.nota,partes,tasa:tz,fecha:new Date().toISOString(),dia:h,por:quien,nuevo:!c.vence});
-      await store.upd('clientes',c.id,{vence,plan:F.plan});
+      await store.upd('clientes',c.id,{vence,plan:F.plan,pagosN:(typeof nPagos==='function'?nPagos(c):0)+1});
       Object.assign(F,{cid:'',cant:1,motivo:'',desc:'',nota:'',partes:[{m:'pm',monto:''}]});toast(c.nombre+' queda activo hasta el '+fdate(vence));tab='hoy';render()}
     catch(e){toast('No se pudo guardar el pago. Intenta de nuevo.');$('#btnPago').disabled=false}},
   selProd(id){selProd=id;V.cant=1;render()},
@@ -337,5 +337,6 @@ init();
 <script src="fb.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="extra.js"></script>
+<script src="extra2.js"></script>
 </body>
 </html>
