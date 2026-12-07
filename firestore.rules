@@ -37,7 +37,10 @@ service cloud.firestore {
       allow create, delete: if isStaff();
       allow update: if isStaff() || (isTrainer()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entrenador', 'rutPor', 'rutEl', 'entHasta'])
-        && (resource.data.get('entrenador', '') == '' || resource.data.entrenador == ced()));
+        && (resource.data.get('entrenador', '') == '' || resource.data.entrenador == ced()))
+        || (isClient(c)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entrenador', 'entHasta', 'rutPor'])
+        && request.resource.data.entrenador == '' && request.resource.data.entHasta == '');
     }
     match /entrenadores/{c} {
       allow get: if signed();
