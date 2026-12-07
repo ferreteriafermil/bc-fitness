@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function ced() { return request.auth.token.email.split('@')[0].split('[.]')[0]; }
+    function hayAdmin() { return exists(/databases/$(db)/documents/config/admin); }
+    function staffDoc() { return get(/databases/$(db)/documents/staff/$(ced())).data; }
+    function isStaff() { return signed() && exists(/databases/$(db)/documents/staff/$(ced())) && staffDoc().uid == request.auth.uid; }
+    function isAdmin() { return isStaff() && staffDoc().rol == 'admin'; }
+    function isTrainer() { return signed() && exists(/databases/$(db)/documents/entrenadores/$(ced())) && get(/databases/$(db)/documents/entrenadores/$(ced())).data.uid == request.auth.uid; }
+    function cliDoc(c) { return get(/databases/$(db)/documents/clientes/$(c)).data; }
+    function isClient(c) { return signed() && ced() == c && exists(/databases/$(db)/documents/clientes/$(c)) && cliDoc(c).uid == request.auth.uid; }
+    function trainsC(c) { return isTrainer() && exists(/databases/$(db)/documents/clientes/$(c)) && cliDoc(c).entrenador == ced(); }
+    function miembro() { return isStaff() || isTrainer() || isClient(ced()); }
+
+    match /config/{d} {
+      allow read: if true;
+      allow write: if isStaff() || (d == 'admin' && signed() && !hayAdmin());
+    }
+    match /acc/{c} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow write: if isStaff() || (signed() && !hayAdmin());
+    }
+    match /staff/{c} {
+      allow get: if (signed() && ced() == c) || isAdmin();
+      allow list: if isAdmin();
+      allow write: if isAdmin() || (signed() && ced() == c && !hayAdmin() && request.resource.data.uid == request.auth.uid);
+    }
+    match /solicitudes/{c} {
+      allow create, update: if signed() && ced() == c && request.resource.data.uid == request.auth.uid;
+      allow read, delete: if isStaff();
+    }
+    match /clientes/{c} {
+      allow get: if isStaff() || isClient(c) || isTrainer();
+      allow list: if isStaff() || (isTrainer() && resource.data.entrenador == ced());
+      allow create, delete: if isStaff();
+      allow update: if isStaff() || (isTrainer()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entrenador', 'rutPor', 'rutEl', 'entHasta'])
+        && (resource.data.get('entrenador', '') == '' || resource.data.entrenador == ced()));
+    }
+    match /entrenadores/{c} {
+      allow get: if signed();
+      allow list: if isStaff();
+      allow write: if isAdmin();
+    }
+    match /entcobros/{t} { allow read, write: if isTrainer() && ced() == t; }
+    match /rutinas/{c} { allow read, write: if isClient(c) || trainsC(c); }
+    match /cargas/{c} { allow read, write: if isClient(c) || trainsC(c); }
+    match /medidas/{c} { allow read, write: if isClient(c) || trainsC(c); }
+    match /sesiones/{c} { allow read, write: if isClient(c) || trainsC(c); }
+    match /perfiles/{c} { allow read, write: if isClient(c) || trainsC(c); }
+    match /foro/{p} {
+      allow read, create: if miembro();
+      allow update: if isStaff() || (miembro() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reac', 'votos']));
+      allow delete: if isStaff();
+    }
+    match /productos/{d} {
+      allow read, update: if isStaff();
+      allow create, delete: if isAdmin();
+    }
+    match /pagos/{d} {
+      allow read, create: if isStaff();
+      allow update, delete: if isAdmin();
+    }
+    match /ventas/{d} { allow read, create: if isStaff(); }
+    match /cierres/{d} { allow read, create: if isStaff(); }
+    match /asistencia/{d} { allow read, write: if isStaff(); }
+  }
+}

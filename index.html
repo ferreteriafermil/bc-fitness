@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BC Fitness</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Plan: barra oscura con el logo, naranja de marca como acento, grises neutros; pantalla de trabajo densa para recepción */
+:root{--bg:#f4f3f1;--surface:#fff;--ink:#1c1b1a;--muted:#6f6b66;--line:#dedbd6;--accent:#f5600b;--accent-ink:#fff;--bar:#1b1a19;--ok:#1e8a4c;--warn:#b7791f;--bad:#c53030;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141312;--surface:#201f1d;--ink:#f1efec;--muted:#a09b94;--line:#35322e;--ok:#4cc38a;--warn:#e0a84a;--bad:#f07070}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141312;--surface:#201f1d;--ink:#f1efec;--muted:#a09b94;--line:#35322e;--ok:#4cc38a;--warn:#e0a84a;--bad:#f07070}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<style>
+html,body{height:100%}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
+.side{background:var(--bar);color:#fff;padding:24px 18px 18px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;align-self:start;min-height:100vh}
+.logo{width:100%;max-width:224px;height:auto;margin:0 auto;display:block}
+.roles{display:flex;flex-wrap:wrap;gap:4px;background:#2c2a28;border-radius:10px;padding:4px}
+.roles button{flex:1;border:0;background:none;color:#cfcac3;padding:8px 6px;border-radius:7px;cursor:pointer;font-weight:600;font-size:14px}
+.roles button[aria-pressed="true"]{background:#fff;color:#1b1a19}
+nav{display:grid;gap:4px}
+nav button{display:flex;align-items:center;gap:12px;border:0;background:none;color:#cfcac3;padding:11px 12px;border-radius:10px;cursor:pointer;font-family:var(--display);font-size:21px;font-weight:600;text-align:left;letter-spacing:.03em;text-transform:uppercase}
+nav button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav button:hover{background:#2c2a28;color:#fff}
+nav button[aria-current="true"]{background:var(--accent);color:#fff}
+.tasa{margin-top:auto;background:#262422;border:1px solid #3a3734;border-radius:12px;padding:12px;display:grid;gap:8px;font-size:13px}
+.tasa label{color:#bdb7af;text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:12px}
+.tasa .r{display:flex;gap:6px}
+.tasa input{flex:1;min-width:0;padding:7px 9px;border-radius:7px;border:1px solid #4a4744;background:#1b1a19;color:#fff}
+.tasa button{border:0;background:var(--accent);color:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;font-weight:600}
+#tasaInfo{margin:0;color:#bdb7af}
+.status{font-size:12px;color:#8f8a83}
+.content{min-width:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;padding:28px 28px 0;max-width:1160px;margin:0 auto}
+.eyebrow{margin:0 0 2px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:13px}
+.top h1{font-size:46px;line-height:1;text-transform:uppercase}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+@media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;min-height:0;padding:14px 16px;gap:12px}.logo{max-width:180px}nav{display:flex;overflow-x:auto}nav button{white-space:nowrap;font-size:17px;padding:9px 12px}.tasa{margin-top:0}.top{padding:18px 16px 0}.top h1{font-size:34px}}
+</style>
+<div class="app">
+<aside class="side">
+  <img class="logo" src="logo.png" alt="BC Fitness">
+  <div class="roles" role="group" aria-label="Entrada">
+    <button id="r-rec" data-role="rec" aria-pressed="true">Recepción</button>
+    <button id="r-adm" data-role="adm" aria-pressed="false">Administración</button>
+    <button id="r-cli" data-act="aSalir" aria-pressed="false">Salir</button>
+  </div>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <form class="tasa" id="tasaForm">
+    <label for="tasa">Tasa BCV · Bs por $</label>
+    <div class="r"><input id="tasa" inputmode="decimal" placeholder="0,00"><button type="submit">Guardar</button></div>
+    <p id="tasaInfo"></p>
+  </form>
+  <span class="status" id="status"></span>
+</aside>
+<div class="content">
+<header class="top"><div><p class="eyebrow" id="fecha"></p><h1 id="titulo">Hoy</h1></div><span class="chip" id="chipTasa"></span></header>
+
+<style>
+main{padding:22px 28px 60px;max-width:1160px;margin:0 auto;display:grid;gap:20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tile b{display:block;font-family:var(--display);font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.panel h2{font-size:26px;text-transform:uppercase;letter-spacing:.02em}.panel h3{font-size:20px;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.f{display:grid;gap:4px;flex:1 1 170px;min-width:0}
+.f label{font-size:13px;color:var(--muted);font-weight:500}
+input,select,textarea{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);display:inline-block;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--accent)}.btn.p{box-shadow:0 2px 6px rgba(245,96,11,.35);background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:16px;padding:10px 18px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.list{display:grid}
+.item{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .who{flex:1 1 200px;min-width:0}
+.item .who small{display:block;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-top:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--muted);font-weight:600;border-top:0}
+.scroll{overflow-x:auto}
+.empty{color:var(--muted);padding:6px 0}
+.total{font-family:var(--display);font-size:28px}
+.note{font-size:14px;color:var(--muted)}
+.av{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:200px}.barc{display:grid;grid-template-rows:auto 1fr auto;gap:4px;text-align:center;font-size:12px;min-width:0}.barc i{align-self:end;background:var(--accent);border-radius:6px 6px 0 0;min-height:3px;display:block}.barc small{color:var(--muted)}.barc span{text-align:center}
+@media (max-width:860px){main{padding:18px 16px 60px}}
+.exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.ex{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;background:var(--bg);align-content:start}.ex b{font-family:var(--display);font-size:21px;text-transform:uppercase;line-height:1.1}.ex .note{margin:0}.ex .f{flex:1 1 60px}
+.anim{position:relative;aspect-ratio:3/2;background:#fff;border-radius:10px;overflow:hidden}.anim img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.anim img+img{animation:flip 1.8s steps(1) infinite}@keyframes flip{0%,49%{opacity:0}50%,100%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.ck{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}.ck input{width:auto}.rank{font-family:var(--display);font-size:24px;color:var(--accent);width:28px;text-align:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bar);color:#fff;padding:10px 18px;border-radius:8px;max-width:90vw;display:none;z-index:5}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.prod{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);cursor:pointer;text-align:left}
+.prod[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.prod b{display:block}
+</style>
+<main id="view"><p class="empty">Cargando…</p></main>
+</div>
+</div>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={clientes:[],pagos:[],ventas:[],productos:[],config:[],asistencia:[],cierres:[],foro:[],entrenadores:[]};
+const PLAN={dia:{n:'Día',p:2},sem:{n:'Semana',p:5},mes:{n:'Mes',p:15}};
+const MET={pm:['Pago móvil','Bs'],zelle:['Zelle','$'],usd:['Efectivo $','$'],bs:['Efectivo Bs','Bs'],punto:['Punto','Bs'],binance:['Binance','$']};
+const TABS={rec:[['hoy','Hoy'],['clientes','Clientes'],['cobrar','Cobrar'],['ventas','Ventas'],['caja','Caja']],adm:[['resumen','Resumen'],['productos','Productos'],['pagos','Pagos']]};
+let role='cli',tab='hoy',db=null,dirty=false,q='',rango=1,selProd='',armed='';
+let quien='Recepción';try{quien=localStorage.getItem('bc-quien')||quien}catch(e){}
+const F={cid:'',plan:'mes',cant:1,motivo:'',desc:'',nota:'',partes:[{m:'pm',monto:''}]};
+const V={cant:1,m:'usd',cedula:''};
+const ICON={hoy:'<path d="M20 6 9 17l-5-5"/>',clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.3c2 .8 3.5 2.8 3.5 5.7"/>',cobrar:'<path d="M12 2v20M17 7c0-2-2-3.5-5-3.5S7 5 7 7.5s2 3.500 5 4.500 5 2 5 4.500-2 4-5 4-5-1.500-5-3.500"/>',ventas:'<path d="M5 8h14l-1 13H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>',caja:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18M8 15h3"/>',resumen:'<path d="M5 20V10M12 20V4M19 20v-7"/>',productos:'<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.5"/>',pagos:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'};
+const TIT={hoy:'Hoy en el gimnasio',clientes:'Clientes',cobrar:'Cobrar',ventas:'Ventas',caja:'Caja',resumen:'Resumen del negocio',productos:'Productos',pagos:'Pagos'};
+const dig=s=>String(s??'').replace(/\D/g,'');
+const cliCed=s=>{const d=dig(s);return d?S.clientes.find(c=>dig(c.cedula)===d):null};
+const av=n=>'<span class="av" aria-hidden="true">'+esc(String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase())+'</span>';
+
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=new Date(s+'T12:00');const day=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()!==day)d.setDate(0);return iso(d)};
+const fdate=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const usd=n=>'$'+(Math.round(n*100)/100).toFixed(2);
+const bs=n=>'Bs '+(Math.round(n*100)/100).toLocaleString('es-VE',{minimumFractionDigits:2});
+const tasa=()=>num((S.config.find(x=>x.id==='general')||{}).tasa);
+const asistHoy=()=>(S.asistencia.find(x=>x.id===today())||{}).m||{};
+const cli=id=>S.clientes.find(c=>c.id===id);
+function estado(c){const h=today();if(!c.vence)return['Sin pago','mut'];if(c.vence<h)return['Vencido · app bloqueada','bad'];if(c.vence<=addDays(h,3))return['Vence '+fdate(c.vence),'warn'];return['Activo hasta '+fdate(c.vence),'ok']}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function wa(c,msg){let t=String(c.telefono||'').replace(/\D/g,'');if(t.startsWith('0'))t='58'+t.slice(1);return t.length>=10?'https://wa.me/'+t+'?text='+encodeURIComponent(msg):''}
+
+/* Almacenamiento: base de datos del sistema, o memoria si no está disponible */
+const store={
+  async add(col,d){if(db){const r=db.collection(col).doc();await r.set(d);return r.id}const id='m'+Math.random().toString(36).slice(2,9);S[col].push({id,...d});soft();return id},
+  async set(col,id,d){if(db)return db.doc(col+'/'+id).set(d);const i=S[col].findIndex(x=>x.id===id);if(i<0)S[col].push({id,...d});else S[col][i]={id,...d};soft()},
+  async upd(col,id,d){if(db)return db.doc(col+'/'+id).update(d);Object.assign(S[col].find(x=>x.id===id),d);soft()}
+};
+function sub(col,query){query.onSnapshot(s=>{S[col]=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){clearTimeout(sub.t);$('#status').textContent='Datos guardados en línea'}soft()},e=>{$('#status').textContent='Sin conexión con los datos'})}
+function init(){render()}
+function soft(){const a=document.activeElement;if(a&&($('#view').contains(a)||$('#app').contains(a))&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){dirty=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(dirty){dirty=false;soft()}},50));
+
+/* Cálculos */
+function totalCobro(){const p=PLAN[F.plan];const cant=F.plan==='mes'?num(F.cant)||1:1;const bruto=p.p*cant;const desc=Math.min(num(F.desc),bruto);return{bruto,desc,total:bruto-desc,cant}}
+function pagado(){const t=tasa();return F.partes.reduce((s,p)=>s+(MET[p.m][1]==='Bs'?(t?num(p.monto)/t:0):num(p.monto)),0)}
+function movimientos(desde,por){const out={met:{},usd:0,pagos:0,nuevos:0,desc:0,ventasUsd:0,ventasN:0,gan:0};for(const k in MET)out.met[k]={nat:0,usd:0};
+  for(const p of S.pagos){if(p.anulado||p.dia<desde||(por&&p.por!==por))continue;out.pagos++;if(p.nuevo)out.nuevos++;out.desc+=p.desc||0;for(const x of p.partes||[]){if(!out.met[x.m])continue;out.met[x.m].nat+=x.monto;out.met[x.m].usd+=x.usd;out.usd+=x.usd}}
+  for(const v of S.ventas){if(v.dia<desde||(por&&v.por!==por))continue;out.ventasN+=v.cant;out.ventasUsd+=v.total;out.gan+=v.total-(v.costo||0)*v.cant;if(out.met[v.m]){out.met[v.m].nat+=v.nat;out.met[v.m].usd+=v.total;out.usd+=v.total}}
+  return out}
+function tablaMet(m){return '<div class="scroll"><table><tr><th>Método</th><th class="num">Recibido</th><th class="num">En dólares</th></tr>'+Object.keys(MET).map(k=>'<tr><td>'+MET[k][0]+'</td><td class="num">'+(MET[k][1]==='Bs'?bs(m.met[k].nat):usd(m.met[k].nat))+'</td><td class="num">'+usd(m.met[k].usd)+'</td></tr>').join('')+'<tr><th>Total</th><th></th><th class="num">'+usd(m.usd)+'</th></tr></table></div>'}
+
+/* Vistas */
+const views={
+hoy(){const h=today(),a=asistHoy(),act=S.clientes.filter(c=>c.vence&&c.vence>=h),porV=act.filter(c=>c.vence<=addDays(h,3)),ven=S.clientes.filter(c=>c.vence&&c.vence<h);
+  return '<div class="tiles"><div class="tile"><b>'+Object.keys(a).length+'</b><span>Vinieron hoy</span></div><div class="tile"><b>'+act.length+'</b><span>Clientes activos</span></div><div class="tile"><b class="warn">'+porV.length+'</b><span>Vencen en 3 días</span></div><div class="tile"><b class="bad">'+ven.length+'</b><span>Vencidos</span></div></div>'+
+  '<section class="panel"><h2>Marcar asistencia</h2><div class="f"><label for="q">Buscar por nombre o cédula</label><input id="q" data-q value="'+esc(q)+'" placeholder="Escribe para buscar" autocomplete="off"></div><div class="list" id="qlist">'+listaAsist()+'</div></section>'+
+  '<section class="panel"><h2>Avisar por WhatsApp</h2>'+([...porV,...ven].length?'<div class="list">'+[...porV,...ven].map(c=>{const e=estado(c),msg='Hola '+c.nombre.split(' ')[0]+', te escribimos de BC Fitness. Tu mensualidad '+(c.vence<h?'venció el ':'vence el ')+fdate(c.vence)+'. Puedes renovarla en recepción.',l=wa(c,msg);return '<div class="item"><div class="who">'+esc(c.nombre)+'<small>'+esc(c.telefono||'Sin teléfono')+'</small></div><span class="pill '+e[1]+'">'+e[0]+'</span>'+(l?'<a class="btn" href="'+esc(l)+'" target="_blank" rel="noopener">Abrir WhatsApp</a>':'')+'<button class="btn" data-act="cobrar" data-id="'+c.id+'">Cobrar</button></div>'}).join('')+'</div>':'<p class="empty">Nadie vence en los próximos 3 días.</p>')+'</section>'},
+clientes(){return '<section class="panel"><h2>Inscribir cliente</h2><form id="fCli"><div class="row">'+
+  [['nombre','Nombre y apellido','text',1],['cedula','Cédula','text',1],['telefono','Teléfono','tel',1],['nacimiento','Fecha de nacimiento','date',0],['direccion','Dirección','text',0],['emergencia','Contacto de emergencia','text',0]].map(x=>'<div class="f"><label for="c-'+x[0]+'">'+x[1]+'</label><input id="c-'+x[0]+'" name="'+x[0]+'" type="'+x[2]+'"'+(x[3]?' required':'')+'></div>').join('')+
+  '<div class="f"><label for="c-sexo">Sexo</label><select id="c-sexo" name="sexo"><option value="">Sin indicar</option><option>Femenino</option><option>Masculino</option></select></div><button class="btn p" type="submit">Inscribir</button></div></form></section>'+
+  '<section class="panel"><h2>Clientes ('+S.clientes.length+')</h2><div class="f"><label for="q">Buscar por nombre o cédula</label><input id="q" data-q value="'+esc(q)+'" autocomplete="off"></div><div class="list" id="qlist">'+listaCli()+'</div></section>'},
+cobrar(){const t=totalCobro(),tz=tasa(),cs=[...S.clientes].sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  if(!S.clientes.length)return '<section class="panel"><h2>Cobrar</h2><p class="empty">Primero inscribe un cliente en la sección Clientes.</p></section>';
+  return '<section class="panel"><h2>Registrar pago</h2>'+(tz?'':'<p class="bad">Escribe la tasa BCV de hoy arriba para poder cobrar en bolívares.</p>')+
+  '<div class="row"><div class="f"><label for="p-c">Cliente</label><select id="p-c" data-f="cid"><option value="">Elegir</option>'+cs.map(c=>'<option value="'+c.id+'"'+(F.cid===c.id?' selected':'')+'>'+esc(c.nombre)+' · '+esc(c.cedula)+'</option>').join('')+'</select></div>'+
+  '<div class="f"><label for="p-p">Plan</label><select id="p-p" data-f="plan">'+Object.keys(PLAN).map(k=>'<option value="'+k+'"'+(F.plan===k?' selected':'')+'>'+PLAN[k].n+' · $'+PLAN[k].p+'</option>').join('')+'</select></div>'+
+  (F.plan==='mes'?'<div class="f"><label for="p-n">Meses</label><select id="p-n" data-f="cant">'+[1,2,3,4,6,12].map(n=>'<option'+(+F.cant===n?' selected':'')+'>'+n+'</option>').join('')+'</select></div>':'')+'</div>'+
+  '<div class="row"><div class="f"><label for="p-m">Descuento</label><select id="p-m" data-f="motivo">'+['','Pareja','Familia','Estudiante','Promoción'].map(m=>'<option value="'+m+'"'+(F.motivo===m?' selected':'')+'>'+(m||'Sin descuento')+'</option>').join('')+'</select></div>'+
+  (F.motivo?'<div class="f"><label for="p-d">Monto del descuento ($)</label><input id="p-d" data-f="desc" inputmode="decimal" value="'+esc(F.desc)+'"></div>':'')+
+  '<div class="f"><label for="p-nota">Nota</label><input id="p-nota" data-f="nota" value="'+esc(F.nota)+'"></div></div>'+
+  '<h3>Cómo paga</h3>'+F.partes.map((p,i)=>'<div class="row"><div class="f"><label for="pm'+i+'">Método</label><select id="pm'+i+'" data-pi="'+i+'" data-pk="m">'+Object.keys(MET).map(k=>'<option value="'+k+'"'+(p.m===k?' selected':'')+'>'+MET[k][0]+'</option>').join('')+'</select></div><div class="f"><label for="pv'+i+'">Monto en '+(MET[p.m][1]==='Bs'?'bolívares':'dólares')+'</label><input id="pv'+i+'" data-pi="'+i+'" data-pk="monto" inputmode="decimal" value="'+esc(p.monto)+'"></div>'+(F.partes.length>1?'<button class="btn" data-act="delParte" data-id="'+i+'">Quitar</button>':'')+'</div>').join('')+
+  '<div class="row"><button class="btn" data-act="addParte">Agregar otro método (pago mixto)</button><button class="btn" data-act="completar">Completar con el total</button></div>'+
+  '<div id="tot"></div><div><button class="btn p" id="btnPago" data-act="guardarPago">Registrar pago y activar</button></div></section>'},
+ventas(){const h=today(),p=S.productos.find(x=>x.id===selProd),hoyV=S.ventas.filter(v=>v.dia===h);
+  if(!S.productos.length)return '<section class="panel"><h2>Ventas</h2><p class="empty">Todavía no hay productos. Se cargan desde Administración, en la sección Productos.</p></section>';
+  return '<section class="panel"><h2>Vender producto</h2><div class="prods">'+S.productos.map(x=>'<button class="prod" data-act="selProd" data-id="'+x.id+'" aria-pressed="'+(x.id===selProd)+'"'+(x.stock>0?'':' disabled')+'><b>'+esc(x.nombre)+'</b>'+usd(x.precio)+'<br><span class="'+(x.stock>0?'mut':'bad')+'">'+(x.stock>0?'Quedan '+x.stock:'Agotado')+'</span></button>').join('')+'</div>'+
+  (p?'<div class="row"><div class="f"><label for="v-n">Cantidad</label><input id="v-n" data-v="cant" type="number" min="1" max="'+p.stock+'" value="'+esc(V.cant)+'"></div><div class="f"><label for="v-m">Método de pago</label><select id="v-m" data-v="m">'+Object.keys(MET).map(k=>'<option value="'+k+'"'+(V.m===k?' selected':'')+'>'+MET[k][0]+'</option>').join('')+'</select></div><div class="f"><label for="v-c">Cédula del cliente</label><input id="v-c" data-v="cedula" inputmode="numeric" value="'+esc(V.cedula)+'" placeholder="Ej. 12345678" autocomplete="off"></div></div><div id="vtot"></div><div><button class="btn p" id="btnVenta" data-act="vender">Registrar venta</button></div>':'<p class="empty">Elige un producto.</p>')+'</section>'+
+  '<section class="panel"><h2>Ventas de hoy</h2>'+(hoyV.length?'<div class="list">'+hoyV.map(v=>'<div class="item"><div class="who">'+v.cant+' × '+esc(v.nombre)+'<small>'+esc(v.cliente||'Sin nombre')+' · '+MET[v.m][0]+' · '+esc(v.por)+'</small></div><b class="num">'+usd(v.total)+'</b></div>').join('')+'</div>':'<p class="empty">Sin ventas hoy.</p>')+'</section>'},
+caja(){const h=today(),m=movimientos(h,quien),cs=S.cierres.filter(c=>c.dia===h);
+  return '<section class="panel"><h2>Cierre de caja</h2><div class="row"><div class="f"><label for="quien">Quién está en recepción</label><input id="quien" data-quien value="'+esc(quien)+'"></div></div><p class="note">Lo que recibió '+esc(quien)+' hoy: '+m.pagos+' pagos y '+m.ventasN+' productos.</p>'+tablaMet(m)+'<div><button class="btn p" data-act="cerrar">Cerrar turno</button></div></section>'+
+  '<section class="panel"><h2>Turnos cerrados hoy</h2>'+(cs.length?'<div class="list">'+cs.map(c=>'<div class="item"><div class="who">'+esc(c.por)+'<small>Cerró a las '+esc(c.hora)+'</small></div><b class="num">'+usd(c.usd)+'</b></div>').join('')+'</div>':'<p class="empty">Ningún turno cerrado hoy.</p>')+'</section>'},
+resumen(){const h=today(),desde=rango===1?h:addDays(h,-6),m=movimientos(desde),as=S.asistencia.filter(x=>x.id>=desde).reduce((s,x)=>s+Object.keys(x.m||{}).length,0),ven=S.clientes.filter(c=>c.vence&&c.vence<h).length,bajo=S.productos.filter(p=>p.stock<=(p.minimo||0)),cs=S.cierres.filter(c=>c.dia>=desde);
+  return '<div class="row"><button class="btn'+(rango===1?' p':'')+'" data-act="rango" data-id="1">Hoy</button><button class="btn'+(rango===7?' p':'')+'" data-act="rango" data-id="7">Últimos 7 días</button></div>'+
+  '<div class="tiles"><div class="tile"><b>'+usd(m.usd)+'</b><span>Ingresos totales</span></div><div class="tile"><b>'+m.nuevos+'</b><span>Inscritos nuevos</span></div><div class="tile"><b>'+(m.pagos-m.nuevos)+'</b><span>Renovaciones</span></div><div class="tile"><b>'+as+'</b><span>Asistencias</span></div><div class="tile"><b>'+usd(m.ventasUsd)+'</b><span>Ventas de productos</span></div><div class="tile"><b>'+usd(m.gan)+'</b><span>Ganancia en productos</span></div><div class="tile"><b>'+usd(m.desc)+'</b><span>Descuentos dados</span></div><div class="tile"><b class="bad">'+ven+'</b><span>Clientes vencidos</span></div></div>'+
+  (bajo.length?'<section class="panel"><h2>Productos por agotarse</h2><div class="list">'+bajo.map(p=>'<div class="item"><div class="who">'+esc(p.nombre)+'</div><span class="pill '+(p.stock>0?'warn':'bad')+'">Quedan '+p.stock+'</span></div>').join('')+'</div></section>':'')+
+  '<section class="panel"><h2>Ingresos por día</h2>'+barras()+'</section>'+
+  '<section class="panel"><h2>Ingresos por método de pago</h2>'+tablaMet(m)+'</section>'+
+  '<section class="panel"><h2>Cierres de caja</h2>'+(cs.length?'<div class="list">'+cs.map(c=>'<div class="item"><div class="who">'+esc(c.por)+'<small>'+fdate(c.dia)+' · '+esc(c.hora)+'</small></div><b class="num">'+usd(c.usd)+'</b></div>').join('')+'</div>':'<p class="empty">Sin cierres en este período.</p>')+'</section>'},
+productos(){return '<section class="panel"><h2>Cargar producto</h2><form id="fProd"><div class="row"><div class="f"><label for="pr-n">Nombre</label><input id="pr-n" name="nombre" required></div><div class="f"><label for="pr-c">Costo ($)</label><input id="pr-c" name="costo" inputmode="decimal" required></div><div class="f"><label for="pr-p">Precio de venta ($)</label><input id="pr-p" name="precio" inputmode="decimal" required></div><div class="f"><label for="pr-s">Cantidad</label><input id="pr-s" name="stock" type="number" min="0" required></div><div class="f"><label for="pr-m">Avisar cuando queden</label><input id="pr-m" name="minimo" type="number" min="0" value="2"></div><button class="btn p" type="submit">Guardar</button></div></form></section>'+
+  '<section class="panel"><h2>Inventario</h2>'+(S.productos.length?'<div class="scroll"><table><tr><th>Producto</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Ganancia c/u</th><th class="num">Quedan</th><th></th></tr>'+S.productos.map(p=>'<tr><td>'+esc(p.nombre)+'</td><td class="num">'+usd(p.costo)+'</td><td class="num">'+usd(p.precio)+'</td><td class="num">'+usd(p.precio-p.costo)+'</td><td class="num '+(p.stock<=(p.minimo||0)?'bad':'')+'">'+p.stock+'</td><td><button class="btn" data-act="masStock" data-id="'+p.id+'">Sumar 1</button></td></tr>').join('')+'</table></div>':'<p class="empty">Carga tus productos (granola, termos) para que recepción pueda venderlos.</p>')+'</section>'},
+pagos(){const ps=S.pagos.slice(0,60);return '<section class="panel"><h2>Pagos registrados</h2><p class="note">Solo administración puede anular un pago. Al anular, revisa la fecha de vencimiento del cliente.</p>'+(ps.length?'<div class="list">'+ps.map(p=>'<div class="item"><div class="who">'+esc(p.nombre)+'<small>'+fdate(p.dia)+' · '+PLAN[p.plan].n+(p.cant>1?' × '+p.cant:'')+' · '+(p.partes||[]).map(x=>MET[x.m][0]).join(' + ')+' · '+esc(p.por)+(p.motivo?' · Descuento '+esc(p.motivo)+' '+usd(p.desc):'')+(p.nota?' · '+esc(p.nota):'')+'</small></div><b class="num">'+usd(p.total)+'</b>'+(p.anulado?'<span class="pill bad">Anulado</span>':'<button class="btn" data-act="anular" data-id="'+p.id+'">'+(armed===p.id?'Confirmar anulación':'Anular')+'</button>')+'</div>').join('')+'</div>':'<p class="empty">Todavía no hay pagos.</p>')+'</section>'}
+};
+function filtra(){const s=q.trim().toLowerCase();return [...S.clientes].filter(c=>!s||c.nombre.toLowerCase().includes(s)||String(c.cedula).includes(s)).sort((a,b)=>a.nombre.localeCompare(b.nombre))}
+function listaAsist(){const a=asistHoy(),h=today(),l=filtra();if(!S.clientes.length)return '<p class="empty">Todavía no hay clientes inscritos. Empieza en la sección Clientes.</p>';
+  const show=q.trim()?l:l.filter(c=>a[c.id]);if(!show.length)return '<p class="empty">'+(q.trim()?'Nadie coincide con la búsqueda.':'Nadie ha llegado todavía. Busca al cliente y márcalo.')+'</p>';
+  return show.slice(0,40).map(c=>{const e=estado(c),ok=c.vence&&c.vence>=h;return '<div class="item">'+av(c.nombre)+'<div class="who">'+esc(c.nombre)+'<small>C.I. '+esc(c.cedula)+'</small></div><span class="pill '+e[1]+'">'+e[0]+'</span>'+(a[c.id]?'<span class="pill ok">Llegó '+esc(a[c.id])+'</span>':ok?'<button class="btn p" data-act="marcar" data-id="'+c.id+'">Marcar llegada</button>':'<button class="btn" data-act="cobrar" data-id="'+c.id+'">Cobrar</button>')+'</div>'}).join('')}
+function listaCli(){const l=filtra();if(!l.length)return '<p class="empty">'+(S.clientes.length?'Nadie coincide con la búsqueda.':'Todavía no hay clientes inscritos.')+'</p>';
+  return l.slice(0,80).map(c=>{const e=estado(c);return '<div class="item">'+av(c.nombre)+'<div class="who">'+esc(c.nombre)+'<small>C.I. '+esc(c.cedula)+' · '+esc(c.telefono||'')+'</small></div><span class="pill '+e[1]+'">'+e[0]+'</span><button class="btn" data-act="cobrar" data-id="'+c.id+'">Cobrar</button><button class="btn" data-act="resetClave" data-id="c'+c.id+'">Restablecer clave</button></div>'}).join('')}
+function updTot(){const e=$('#tot');if(!e)return;const t=totalCobro(),pg=pagado(),falta=t.total-pg,tz=tasa(),ok=F.cid&&Math.abs(falta)<0.05&&t.total>0;
+  e.innerHTML='<p class="total">Total '+usd(t.total)+(tz?' <span class="mut">('+bs(t.total*tz)+')</span>':'')+'</p><p class="'+(ok?'ok':'warn')+'">'+(Math.abs(falta)<0.05?'Pago completo.':falta>0?'Falta '+usd(falta)+(tz?' ('+bs(falta*tz)+')':''):'Sobra '+usd(-falta))+(F.cid?'':' Elige el cliente.')+'</p>';$('#btnPago').disabled=!ok}
+function updVtot(){const e=$('#vtot'),p=S.productos.find(x=>x.id===selProd);if(!e||!p)return;const t=p.precio*(num(V.cant)||1),tz=tasa(),c=cliCed(V.cedula);e.innerHTML='<p class="'+(c?'ok':'warn')+'">'+(c?'Cliente: '+esc(c.nombre):dig(V.cedula)?'No hay ningún cliente inscrito con esa cédula. Inscríbelo primero en Clientes.':'Escribe la cédula del cliente.')+'</p><p class="total">Total '+usd(t)+(MET[V.m][1]==='Bs'&&tz?' <span class="mut">('+bs(t*tz)+')</span>':'')+'</p>';$('#btnVenta').disabled=!c}
+function barras(){const h=today(),ds=[];for(let i=6;i>=0;i--){const d=addDays(h,-i);ds.push([d,movimientos(d).usd-movimientos(addDays(d,1)).usd])}const mx=Math.max(1,...ds.map(x=>x[1]));return '<div class="bars">'+ds.map(x=>'<div class="barc"><span class="num">'+usd(x[1])+'</span><i style="height:'+Math.round(x[1]/mx*100)+'%"></i><small>'+new Date(x[0]+'T12:00').toLocaleDateString('es-VE',{weekday:'short'})+' '+x[0].slice(8)+'</small></div>').join('')+'</div>'}
+function render(){
+  if(role==='cli'){document.body.classList.add('appmode');if(typeof renderApp==='function')renderApp();return}document.body.classList.remove('appmode');
+  $('#r-rec').setAttribute('aria-pressed',role==='rec');$('#r-adm').setAttribute('aria-pressed',role==='adm');$('#r-cli').setAttribute('aria-pressed',role==='cli');
+  $('#nav').innerHTML=TABS[role].map(t=>'<button data-tab="'+t[0]+'" aria-current="'+(tab===t[0])+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[t[0]]+'</svg>'+t[1]+'</button>').join('');
+  if(document.activeElement!==$('#tasa'))$('#tasa').value=tasa()||'';
+  const cf=S.config.find(x=>x.id==='general')||{},tz=tasa();
+  $('#titulo').textContent=TIT[tab];$('#fecha').textContent=new Date().toLocaleDateString('es-VE',{weekday:'long',day:'numeric',month:'long'});
+  $('#chipTasa').textContent=tz?'BCV '+bs(tz)+' por $':'Falta la tasa BCV';
+  $('#tasaInfo').textContent=tz?(cf.dia===today()?'Actualizada hoy.':'Es la del '+fdate(cf.dia)+'. Se sigue usando hasta que cambie.')+(cf.auto?' Se actualiza sola cada mañana.':''):'Escríbela una vez y queda guardada.';
+  $('#view').innerHTML=views[tab]();updTot();updVtot();
+}
+
+/* Acciones */
+const acts={
+  cobrar(id){F.cid=id;role='rec';tab='cobrar';render()},
+  async marcar(id){const h=today(),m={...asistHoy()},d=new Date();m[id]=pad(d.getHours())+':'+pad(d.getMinutes());await store.set('asistencia',h,{d:h,m});q='';toast('Asistencia marcada: '+cli(id).nombre);render()},
+  addParte(){F.partes.push({m:'usd',monto:''});render()},
+  delParte(i){F.partes.splice(+i,1);render()},
+  completar(){const t=totalCobro(),p=F.partes[F.partes.length-1],tz=tasa();const otros=pagado()-(MET[p.m][1]==='Bs'?(tz?num(p.monto)/tz:0):num(p.monto));const f=Math.max(0,t.total-otros);if(MET[p.m][1]==='Bs'&&!tz){toast('Escribe primero la tasa BCV.');return}p.monto=(MET[p.m][1]==='Bs'?f*tz:f).toFixed(2);render()},
+  async guardarPago(){const c=cli(F.cid),t=totalCobro(),tz=tasa(),h=today();if(!c)return;const base=c.vence&&c.vence>=h?c.vence:h;
+    const vence=F.plan==='mes'?addMonths(base,t.cant):F.plan==='sem'?addDays(base,7):(c.vence&&c.vence>=h?addDays(base,1):h);
+    const partes=F.partes.filter(p=>num(p.monto)>0).map(p=>({m:p.m,monto:num(p.monto),usd:MET[p.m][1]==='Bs'?num(p.monto)/tz:num(p.monto)}));
+    $('#btnPago').disabled=true;
+    try{await store.add('pagos',{cid:c.id,nombre:c.nombre,plan:F.plan,cant:t.cant,total:t.total,desc:t.desc,motivo:t.desc?F.motivo:'',nota:F.nota,partes,tasa:tz,fecha:new Date().toISOString(),dia:h,por:quien,nuevo:!c.vence});
+      await store.upd('clientes',c.id,{vence,plan:F.plan});
+      Object.assign(F,{cid:'',cant:1,motivo:'',desc:'',nota:'',partes:[{m:'pm',monto:''}]});toast(c.nombre+' queda activo hasta el '+fdate(vence));tab='hoy';render()}
+    catch(e){toast('No se pudo guardar el pago. Intenta de nuevo.');$('#btnPago').disabled=false}},
+  selProd(id){selProd=id;V.cant=1;render()},
+  async vender(){const p=S.productos.find(x=>x.id===selProd),n=Math.max(1,Math.floor(num(V.cant))),tz=tasa();const c=cliCed(V.cedula);if(!p)return;if(!c){toast('Escribe la cédula de un cliente inscrito.');return}if(n>p.stock){toast('Solo quedan '+p.stock+'.');return}if(MET[V.m][1]==='Bs'&&!tz){toast('Escribe primero la tasa BCV.');return}
+    const total=p.precio*n,h=today();try{await store.add('ventas',{pid:p.id,nombre:p.nombre,cant:n,total,costo:p.costo,m:V.m,nat:MET[V.m][1]==='Bs'?total*tz:total,cliente:c.nombre,cid:c.id,fecha:new Date().toISOString(),dia:h,por:quien});await store.upd('productos',p.id,{stock:p.stock-n});selProd='';V.cedula='';toast('Venta registrada: '+n+' × '+p.nombre);render()}catch(e){toast('No se pudo registrar la venta.')}},
+  async cerrar(){const h=today(),m=movimientos(h,quien),d=new Date();try{await store.add('cierres',{dia:h,hora:pad(d.getHours())+':'+pad(d.getMinutes()),por:quien,usd:m.usd,met:m.met});toast('Turno cerrado con '+usd(m.usd));render()}catch(e){toast('No se pudo cerrar el turno.')}},
+  rango(n){rango=+n;render()},
+  async masStock(id){const p=S.productos.find(x=>x.id===id);await store.upd('productos',id,{stock:p.stock+1});render()},
+  async anular(id){if(armed!==id){armed=id;render();return}armed='';await store.upd('pagos',id,{anulado:true,anuladoEl:new Date().toISOString()});toast('Pago anulado.');render()}
+};
+/* Fase 2: app del cliente y asistencia para administración */
+TABS.adm.push(['asist','Asistencia']);TABS.cli=[['rutina','Mi rutina'],['ejercicios','Ejercicios'],['progreso','Mi progreso']];
+Object.assign(ICON,{rutina:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',ejercicios:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',progreso:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',asist:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'});
+Object.assign(TIT,{rutina:'Mi rutina',ejercicios:'Ejercicios',progreso:'Mi progreso',asist:'Asistencia'});
+const GR=['Glúteos','Cuádriceps','Femorales','Pecho','Espalda','Hombros','Bíceps','Tríceps','Abdomen','Pantorrillas'];
+const EX=[{"id": "e00", "n": "Hip thrust con barra", "g": "Glúteos", "v": 2, "t": "Espalda alta en el banco, sube la cadera hasta alinear rodillas, cadera y hombros, y aprieta arriba."}, {"id": "e01", "n": "Puente de glúteo con barra", "g": "Glúteos", "v": 2, "t": "Acostado, barra sobre la cadera. Sube empujando con los talones y baja con control."}, {"id": "e02", "n": "Patada de glúteo", "g": "Glúteos", "v": 1, "t": "En cuatro apoyos, lleva una pierna hacia atrás y arriba sin arquear la espalda."}, {"id": "e03", "n": "Puente de glúteo", "g": "Glúteos", "v": 1, "t": "Acostado boca arriba, pies apoyados. Sube la cadera y aprieta los glúteos un segundo."}, {"id": "e04", "n": "Abductores en máquina", "g": "Glúteos", "v": 1, "t": "Abre las piernas contra la resistencia y regresa despacio, sin soltar el peso."}, {"id": "e05", "n": "Sentadilla con barra", "g": "Cuádriceps", "v": 2, "t": "Pies al ancho de hombros, baja como si te sentaras, espalda recta y rodillas hacia afuera."}, {"id": "e06", "n": "Prensa de piernas", "g": "Cuádriceps", "v": 1, "t": "Baja hasta unos 90 grados y empuja con toda la planta del pie, sin bloquear las rodillas."}, {"id": "e07", "n": "Extensión de piernas", "g": "Cuádriceps", "v": 1, "t": "Extiende las piernas hasta arriba, aprieta un segundo y baja lento."}, {"id": "e08", "n": "Zancadas con mancuernas", "g": "Cuádriceps", "v": 1, "t": "Da un paso largo y baja hasta que ambas rodillas formen 90 grados. Tronco erguido."}, {"id": "e09", "n": "Sentadilla goblet", "g": "Cuádriceps", "v": 1, "t": "Sostén la mancuerna contra el pecho y baja profundo con la espalda recta."}, {"id": "e10", "n": "Sentadilla sin peso", "g": "Cuádriceps", "v": 1, "t": "Baja con el peso en los talones y sube sin despegar los pies del piso."}, {"id": "e11", "n": "Peso muerto rumano", "g": "Femorales", "v": 2, "t": "Rodillas apenas flexionadas, lleva la cadera hacia atrás y baja la barra pegada a las piernas."}, {"id": "e12", "n": "Curl femoral acostado", "g": "Femorales", "v": 1, "t": "Flexiona las rodillas llevando los talones al glúteo, sin levantar la cadera."}, {"id": "e13", "n": "Curl femoral sentado", "g": "Femorales", "v": 1, "t": "Lleva los talones hacia abajo y atrás, y regresa despacio."}, {"id": "e14", "n": "Peso muerto con mancuernas", "g": "Femorales", "v": 1, "t": "Baja las mancuernas por delante de las piernas con la espalda recta, hasta sentir el estiramiento."}, {"id": "e15", "n": "Peso muerto con barra", "g": "Femorales", "v": 3, "t": "Barra pegada al cuerpo, espalda neutra. Sube empujando el piso con las piernas."}, {"id": "e16", "n": "Press de banca", "g": "Pecho", "v": 2, "t": "Baja la barra al pecho con control y empuja hasta extender los brazos. Pies firmes."}, {"id": "e17", "n": "Press con mancuernas", "g": "Pecho", "v": 1, "t": "Baja las mancuernas a los lados del pecho y empuja hacia arriba juntándolas."}, {"id": "e18", "n": "Press inclinado con mancuernas", "g": "Pecho", "v": 1, "t": "En banco inclinado, empuja las mancuernas hacia arriba sin arquear la espalda."}, {"id": "e19", "n": "Flexiones", "g": "Pecho", "v": 1, "t": "Cuerpo en línea recta, baja el pecho cerca del piso y empuja. Apoya las rodillas si hace falta."}, {"id": "e20", "n": "Aperturas con mancuernas", "g": "Pecho", "v": 1, "t": "Brazos casi rectos, abre hasta sentir el estiramiento y cierra como abrazando."}, {"id": "e21", "n": "Jalón al pecho", "g": "Espalda", "v": 1, "t": "Lleva la barra a la parte alta del pecho juntando los omóplatos. No te balancees."}, {"id": "e22", "n": "Remo sentado en polea", "g": "Espalda", "v": 1, "t": "Espalda recta, lleva el agarre al abdomen y aprieta la espalda."}, {"id": "e23", "n": "Remo con barra", "g": "Espalda", "v": 2, "t": "Torso inclinado y espalda recta. Sube la barra hacia el abdomen."}, {"id": "e24", "n": "Remo con mancuerna", "g": "Espalda", "v": 1, "t": "Apoya una mano y una rodilla en el banco y sube la mancuerna hacia la cadera."}, {"id": "e25", "n": "Dominadas", "g": "Espalda", "v": 3, "t": "Cuelga con brazos extendidos y sube hasta pasar la barbilla sobre la barra."}, {"id": "e26", "n": "Press de hombros", "g": "Hombros", "v": 1, "t": "Empuja las mancuernas sobre la cabeza y baja hasta la altura de las orejas."}, {"id": "e27", "n": "Elevaciones laterales", "g": "Hombros", "v": 1, "t": "Sube los brazos a los lados hasta la altura de los hombros, codos apenas flexionados."}, {"id": "e28", "n": "Elevaciones frontales", "g": "Hombros", "v": 1, "t": "Sube las mancuernas al frente hasta la altura de los hombros, sin impulso."}, {"id": "e29", "n": "Face pull", "g": "Hombros", "v": 2, "t": "Jala la cuerda hacia la cara abriendo los codos y juntando los omóplatos."}, {"id": "e30", "n": "Curl con barra", "g": "Bíceps", "v": 1, "t": "Codos pegados al cuerpo. Sube la barra sin balancear la espalda."}, {"id": "e31", "n": "Curl con mancuernas", "g": "Bíceps", "v": 1, "t": "Sube las mancuernas girando las palmas hacia arriba y baja despacio."}, {"id": "e32", "n": "Curl martillo", "g": "Bíceps", "v": 1, "t": "Palmas enfrentadas todo el recorrido, codos quietos."}, {"id": "e33", "n": "Extensión en polea", "g": "Tríceps", "v": 1, "t": "Codos pegados al cuerpo. Empuja hacia abajo hasta extender los brazos."}, {"id": "e34", "n": "Fondos en banco", "g": "Tríceps", "v": 1, "t": "Manos en el banco, baja flexionando los codos hacia atrás y sube."}, {"id": "e35", "n": "Press francés", "g": "Tríceps", "v": 2, "t": "Acostado, baja la barra hacia la frente doblando solo los codos y extiende."}, {"id": "e36", "n": "Abdominales", "g": "Abdomen", "v": 1, "t": "Despega los hombros del piso contrayendo el abdomen. No jales el cuello."}, {"id": "plank", "n": "Plancha", "g": "Abdomen", "v": 1, "t": "Apoya antebrazos y puntas de pies. Cuerpo recto y abdomen apretado."}, {"id": "e38", "n": "Giros rusos", "g": "Abdomen", "v": 2, "t": "Sentado con el torso inclinado, gira de lado a lado con control."}, {"id": "e39", "n": "Bicicleta", "g": "Abdomen", "v": 1, "t": "Lleva el codo a la rodilla contraria alternando, como pedaleando."}, {"id": "e40", "n": "Elevación de piernas colgado", "g": "Abdomen", "v": 3, "t": "Colgado de la barra, sube las piernas sin balancearte y baja lento."}, {"id": "e41", "n": "Elevación de talones de pie", "g": "Pantorrillas", "v": 1, "t": "Sube sobre las puntas lo más alto posible y baja estirando."}, {"id": "e42", "n": "Elevación de talones sentado", "g": "Pantorrillas", "v": 1, "t": "Con el peso sobre las rodillas, sube los talones y baja despacio."}];
+const NIV=['','Principiante','Intermedio','Avanzado'],OBJ={hip:'Ganar músculo',fue:'Ganar fuerza',def:'Definir'};
+const SPLIT={2:[['Cuerpo completo A',['Cuádriceps','Pecho','Espalda','Glúteos','Abdomen']],['Cuerpo completo B',['Femorales','Hombros','Espalda','Glúteos','Bíceps','Tríceps']]],
+3:[['Piernas y glúteos',['Cuádriceps','Glúteos','Femorales','Pantorrillas']],['Pecho, hombros y tríceps',['Pecho','Hombros','Tríceps','Abdomen']],['Espalda y bíceps',['Espalda','Bíceps','Abdomen']]],
+4:[['Cuádriceps y glúteos',['Cuádriceps','Glúteos','Pantorrillas']],['Pecho, hombros y tríceps',['Pecho','Hombros','Tríceps','Abdomen']],['Femorales y glúteos',['Femorales','Glúteos','Abdomen']],['Espalda y bíceps',['Espalda','Bíceps','Hombros']]],
+5:[['Cuádriceps',['Cuádriceps','Pantorrillas']],['Pecho y tríceps',['Pecho','Tríceps']],['Glúteos y femorales',['Glúteos','Femorales']],['Espalda y bíceps',['Espalda','Bíceps']],['Hombros y abdomen',['Hombros','Abdomen']]]};
+const C={cid:'',ced:'',rut:null,car:{},med:[],gen:{nivel:'1',obj:'hip',dias:'3',foco:[]},dia:0,grupo:'Glúteos'},MEMO={};
+const exId=id=>EX.find(e=>e.id===id);
+const anim=e=>'<div class="anim"><img src="ex/'+e.id+'_0.jpg" alt="'+esc(e.n)+'" loading="lazy"><img src="ex/'+e.id+'_1.jpg" alt="" loading="lazy"></div>';
+const sel=(l,k,o,v)=>'<div class="f"><label for="g-'+k+'">'+l+'</label><select id="g-'+k+'" data-g="'+k+'">'+o.map(x=>'<option value="'+x[0]+'"'+(String(v)===String(x[0])?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>';
+async function saveCli(col,data){if(db)await db.doc(col+'/'+C.cid).set(data);else MEMO[col+C.cid]=data}
+async function cargaCli(){C.rut=null;C.car={};C.med=[];C.dia=0;const cols=['rutinas','cargas','medidas'];let r=[];
+  if(db){try{r=(await Promise.all(cols.map(x=>db.doc(x+'/'+C.cid).get()))).map(s=>s.exists?JSON.parse(JSON.stringify(s.data())):null)}catch(e){toast('No se pudieron cargar tus datos.')}}else r=cols.map(x=>MEMO[x+C.cid]||null);
+  C.rut=r[0]||null;C.car=(r[1]||{}).log||{};C.med=(r[2]||{}).hist||[];render()}
+function gate(){const c=cli(C.cid),h=today();
+  if(!c)return '<section class="panel"><h2>Entrar como cliente</h2><p class="note">En la app final cada cliente entra con su usuario y contraseña. En esta prueba se entra con la cédula de un cliente inscrito.</p><div class="row"><div class="f"><label for="c-ced">Cédula</label><input id="c-ced" data-c="ced" inputmode="numeric" value="'+esc(C.ced)+'" autocomplete="off"></div><button class="btn p" data-act="cliEntrar">Entrar</button></div></section>';
+  if(!c.vence||c.vence<h)return '<section class="panel"><h2>App bloqueada</h2><p class="bad">'+esc(c.nombre)+', '+(c.vence?'tu mensualidad venció el '+fdate(c.vence):'todavía no tienes una mensualidad activa')+'. Renueva en recepción para volver a usar la app.</p><div><button class="btn" data-act="cliSalir">Salir</button></div></section>';
+  return ''}
+function generar(){const g=C.gen,nv=+g.nivel,used={},sr=g.obj==='fue'?(nv>1?'4 × 6–8':'3 × 8–10'):g.obj==='def'?'3 × 15':(nv>1?'4 × 10–12':'3 × 12');
+  return SPLIT[g.dias].map(([nombre,grs])=>{const ej=[];grs.forEach((gr,i)=>{const k=(grs.length<=2?3:grs.length===3?2:i<2?2:1)+(g.foco.includes(gr)?1:0),pool=EX.filter(e=>e.g===gr&&e.v<=nv);for(let j=0;j<k&&j<pool.length;j++){const e=pool[((used[gr]||0)+j)%pool.length];ej.push({id:e.id,sr:e.id==='plank'?'3 × 30 s':sr})}used[gr]=(used[gr]||0)+k});return{nombre,ej}})}
+const cabecera=c=>'<div class="row" style="align-items:center">'+av(c.nombre)+'<div class="who" style="flex:1"><b>'+esc(c.nombre)+'</b><br><span class="pill '+estado(c)[1]+'">'+estado(c)[0]+'</span></div><button class="btn" data-act="cliSalir">Salir</button></div>';
+views.rutina=()=>{const g=gate();if(g)return g;const c=cli(C.cid);
+  if(!C.rut){const G=C.gen;return cabecera(c)+'<section class="panel"><h2>Entrenador virtual</h2><p class="note">Responde tres preguntas y te armo la rutina. Es una guía general: si tienes una lesión o una condición médica, consulta antes con un profesional.</p><div class="row">'+sel('Tu nivel','nivel',[['1','Principiante'],['2','Intermedio'],['3','Avanzado']],G.nivel)+sel('Tu objetivo','obj',Object.entries(OBJ),G.obj)+sel('Días por semana','dias',[2,3,4,5].map(n=>[n,n]),G.dias)+'</div><h3>Músculos que quieres reforzar</h3><div class="chips">'+GR.map(x=>'<label class="ck"><input type="checkbox" data-foco="'+x+'"'+(G.foco.includes(x)?' checked':'')+'> '+x+'</label>').join('')+'</div><div><button class="btn p" data-act="genRutina">Armar mi rutina</button></div></section>'}
+  const r=C.rut,di=Math.min(C.dia,r.dias.length-1),d=r.dias[di];
+  return cabecera(c)+'<section class="panel"><h2>'+esc(r.titulo)+'</h2><p class="note">Nivel '+NIV[r.nivel].toLowerCase()+' · '+r.dias.length+' días por semana · creada el '+fdate(r.creado)+'</p><div class="row">'+r.dias.map((x,i)=>'<button class="btn'+(i===di?' p':'')+'" data-act="dia" data-id="'+i+'">Día '+(i+1)+'</button>').join('')+'<button class="btn" data-act="nuevaRut">Armar otra rutina</button></div><h3>'+esc(d.nombre)+'</h3><div class="exs">'+d.ej.map(x=>{const e=exId(x.id);if(!e)return '';const l=(C.car[x.id]||[]).slice(-1)[0];return '<article class="ex">'+anim(e)+'<b>'+esc(e.n)+'</b><span class="mut">'+e.g+' · '+esc(x.sr)+'</span><p class="note">'+esc(e.t)+'</p><p class="note">'+(l?'Última vez: '+l.kg+' kg × '+l.r+' ('+fdate(l.d)+')':'Aún sin cargas anotadas.')+'</p><div class="row"><div class="f"><label for="kg-'+e.id+'">Kg</label><input id="kg-'+e.id+'" inputmode="decimal"></div><div class="f"><label for="rp-'+e.id+'">Reps</label><input id="rp-'+e.id+'" inputmode="numeric"></div><button class="btn" data-act="anotar" data-id="'+e.id+'">Anotar</button></div></article>'}).join('')+'</div></section>'};
+views.ejercicios=()=>{const g=gate();if(g)return g;return '<div class="row">'+GR.map(x=>'<button class="btn'+(x===C.grupo?' p':'')+'" data-act="grupo" data-id="'+x+'">'+x+'</button>').join('')+'</div><div class="exs">'+EX.filter(e=>e.g===C.grupo).map(e=>'<article class="ex" style="background:var(--surface)">'+anim(e)+'<b>'+esc(e.n)+'</b><span class="mut">'+NIV[e.v]+'</span><p class="note">'+esc(e.t)+'</p></article>').join('')+'</div>'};
+views.progreso=()=>{const g=gate();if(g)return g;const c=cli(C.cid),m=C.med[C.med.length-1],p0=C.med[0];let res='<p class="empty">Anota tus medidas para ver tu IMC y tu progreso.</p>';
+  if(m&&m.peso&&m.altura){const imc=m.peso/Math.pow(m.altura/100,2),cat=imc<18.5?'Bajo peso':imc<25?'Rango normal':imc<30?'Sobrepeso':'Obesidad',ed=c.nacimiento?Math.floor((Date.now()-new Date(c.nacimiento))/31557600000):0,gr=ed&&c.sexo?1.2*imc+0.23*ed-10.8*(c.sexo==='Masculino'?1:0)-5.4:0,dif=m.peso-p0.peso;
+    res='<div class="tiles"><div class="tile"><b>'+m.peso+' kg</b><span>Peso actual</span></div><div class="tile"><b>'+imc.toFixed(1)+'</b><span>IMC · '+cat+'</span></div><div class="tile"><b>'+(gr?gr.toFixed(0)+'%':'—')+'</b><span>Grasa estimada</span></div><div class="tile"><b>'+(dif>0?'+':'')+dif.toFixed(1)+' kg</b><span>Desde el '+fdate(p0.d)+'</span></div></div><p class="note">El IMC y la grasa estimada son referencias generales calculadas con peso, altura, edad y sexo; no distinguen músculo de grasa.'+(gr?'':' Para estimar la grasa, recepción debe completar tu fecha de nacimiento y sexo.')+'</p>'}
+  const ks=Object.keys(C.car).filter(exId);
+  return cabecera(c)+res+'<section class="panel"><h2>Anotar medidas</h2><div class="row">'+[['peso','Peso (kg)'],['altura','Altura (cm)'],['cintura','Cintura (cm)'],['cadera','Cadera (cm)'],['brazo','Brazo (cm)']].map(x=>'<div class="f"><label for="m-'+x[0]+'">'+x[1]+'</label><input id="m-'+x[0]+'" inputmode="decimal" value="'+esc(x[0]==='altura'&&m?m.altura||'':'')+'"></div>').join('')+'<button class="btn p" data-act="guardaMed">Guardar</button></div>'+
+  (C.med.length?'<div class="scroll"><table><tr><th>Fecha</th><th class="num">Peso</th><th class="num">Cintura</th><th class="num">Cadera</th><th class="num">Brazo</th></tr>'+C.med.slice(-8).reverse().map(x=>'<tr><td>'+fdate(x.d)+'</td><td class="num">'+(x.peso||'')+'</td><td class="num">'+(x.cintura||'')+'</td><td class="num">'+(x.cadera||'')+'</td><td class="num">'+(x.brazo||'')+'</td></tr>').join('')+'</table></div>':'')+'</section>'+
+  '<section class="panel"><h2>Mis cargas</h2>'+(ks.length?'<div class="scroll"><table><tr><th>Ejercicio</th><th class="num">Primera</th><th class="num">Mejor marca</th><th class="num">Última vez</th></tr>'+ks.map(k=>{const a=C.car[k];return '<tr><td>'+esc(exId(k).n)+'</td><td class="num">'+a[0].kg+' kg</td><td class="num">'+Math.max(...a.map(x=>x.kg))+' kg</td><td class="num">'+fdate(a[a.length-1].d)+'</td></tr>'}).join('')+'</table></div>':'<p class="empty">Anota tus cargas en Mi rutina y aquí verás cómo avanzas.</p>')+'</section>'};
+function barsOf(ds,fmt){const mx=Math.max(1,...ds.map(x=>x[1]));return '<div class="bars">'+ds.map(x=>'<div class="barc"><span class="num">'+fmt(x[1])+'</span><i style="height:'+Math.round(x[1]/mx*100)+'%"></i><small>'+new Date(x[0]+'T12:00').toLocaleDateString('es-VE',{weekday:'short'})+' '+x[0].slice(8)+'</small></div>').join('')+'</div>'}
+views.asist=()=>{const h=today(),docs=S.asistencia,cnt={},last={},n=x=>Object.keys(x.m||{}).length;let tot=0;
+  for(const x of docs)for(const id in (x.m||{})){cnt[id]=(cnt[id]||0)+1;tot++;if(!last[id]||x.id>last[id])last[id]=x.id}
+  const by={};docs.forEach(x=>by[x.id]=x.m||{});const racha=id=>{let k=0,d=h;for(let i=0;i<31;i++,d=addDays(d,-1)){if((by[d]||{})[id])k++;else if(d!==h&&Object.keys(by[d]||{}).length)break}return k};
+  const ds=[];for(let i=6;i>=0;i--){const d=addDays(h,-i);ds.push([d,Object.keys(by[d]||{}).length])}
+  const abiertos=docs.filter(x=>n(x)&&x.id>=addDays(h,-6)).length,sem=ds.reduce((s,x)=>s+x[1],0),top=Object.keys(cnt).filter(cli).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10),lim=addDays(h,-10),aus=S.clientes.filter(c=>c.vence&&c.vence>=h&&(last[c.id]||c.creado||'')<lim);
+  return '<div class="tiles"><div class="tile"><b>'+ds[6][1]+'</b><span>Vinieron hoy</span></div><div class="tile"><b>'+(abiertos?Math.round(sem/abiertos):0)+'</b><span>Promedio por día (7 días)</span></div><div class="tile"><b>'+tot+'</b><span>Asistencias en 30 días</span></div><div class="tile"><b>'+Object.keys(cnt).length+'</b><span>Clientes que vinieron</span></div></div>'+
+  '<section class="panel"><h2>Asistencia por día</h2>'+barsOf(ds,v=>v)+'</section>'+
+  '<section class="panel"><h2>Mejores clientes del mes</h2><p class="note">Ordenados por asistencias en los últimos 30 días. La racha cuenta los días seguidos que el gimnasio abrió y el cliente vino.</p>'+(top.length?'<div class="list">'+top.map((id,i)=>{const c=cli(id);return '<div class="item"><span class="rank">'+(i+1)+'</span>'+av(c.nombre)+'<div class="who">'+esc(c.nombre)+'<small>Última visita: '+fdate(last[id])+'</small></div><span class="pill ok">'+cnt[id]+' asistencias</span><span class="pill warn">Racha de '+racha(id)+'</span></div>'}).join('')+'</div>':'<p class="empty">Aún no hay asistencias registradas.</p>')+'</section>'+
+  '<section class="panel"><h2>Activos con más de 10 días sin venir</h2>'+(aus.length?'<div class="list">'+aus.map(c=>{const l=wa(c,'Hola '+c.nombre.split(' ')[0]+', te escribimos de BC Fitness. Te extrañamos en el gimnasio, ¿todo bien? Te esperamos pronto.');return '<div class="item">'+av(c.nombre)+'<div class="who">'+esc(c.nombre)+'<small>'+(last[c.id]?'Última visita: '+fdate(last[c.id]):'Sin visitas registradas')+'</small></div>'+(l?'<a class="btn" href="'+esc(l)+'" target="_blank" rel="noopener">Abrir WhatsApp</a>':'')+'</div>'}).join('')+'</div>':'<p class="empty">Todos los clientes activos han venido en los últimos 10 días.</p>')+'</section>'};
+Object.assign(acts,{
+  cliEntrar(){const c=cliCed(C.ced);if(!c){toast('No hay ningún cliente inscrito con esa cédula.');return}C.cid=c.id;cargaCli()},
+  cliSalir(){C.cid='';C.ced='';render()},
+  async genRutina(){const G=C.gen,r={titulo:'Rutina para '+OBJ[G.obj].toLowerCase(),nivel:+G.nivel,obj:G.obj,dias:generar(),creado:today()};try{await saveCli('rutinas',r);C.rut=r;C.dia=0;toast('Rutina lista.');render()}catch(e){toast('No se pudo guardar la rutina.')}},
+  dia(i){C.dia=+i;render()},nuevaRut(){C.rut=null;render()},grupo(x){C.grupo=x;render()},
+  async anotar(id){const kg=num($('#kg-'+id).value),r=Math.floor(num($('#rp-'+id).value));if(kg<=0||r<=0){toast('Escribe los kilos y las repeticiones.');return}const a=(C.car[id]||[]),mx=a.length?Math.max(...a.map(x=>x.kg)):0,car={...C.car,[id]:[...a,{d:today(),kg,r}].slice(-30)};try{await saveCli('cargas',{log:car});C.car=car;toast(a.length&&kg>mx?'Nueva marca en '+exId(id).n+': '+kg+' kg':'Carga anotada.');render()}catch(e){toast('No se pudo guardar.')}},
+  async guardaMed(){const v={d:today()};for(const k of ['peso','altura','cintura','cadera','brazo']){const n=num($('#m-'+k).value);if(n>0)v[k]=n}if(!v.peso||!v.altura){toast('Escribe al menos el peso y la altura.');return}const hist=[...C.med.filter(x=>x.d!==v.d),v].slice(-60);try{await saveCli('medidas',{hist});C.med=hist;toast('Medidas guardadas.');render()}catch(e){toast('No se pudo guardar.')}}
+});
+document.addEventListener('click',e=>{const r=e.target.closest('[data-role]');if(r){role=r.dataset.role;tab=TABS[role][0][0];q='';render();return}
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;q='';render();return}
+  const a=e.target.closest('[data-act]');if(a&&acts[a.dataset.act]){e.preventDefault();acts[a.dataset.act](a.dataset.id)}});
+document.addEventListener('input',e=>{const d=e.target.dataset;
+  if('q' in d){q=e.target.value;$('#qlist').innerHTML=tab==='hoy'?listaAsist():listaCli()}
+  else if(d.f){F[d.f]=e.target.value;updTot()}
+  else if(d.pi){F.partes[+d.pi][d.pk]=e.target.value;updTot()}
+  else if(d.v){V[d.v]=e.target.value;updVtot()}
+  else if(d.c){C[d.c]=e.target.value}else if(d.g){C.gen[d.g]=e.target.value}
+  else if('quien' in d){quien=e.target.value.trim()||'Recepción';try{localStorage.setItem('bc-quien',quien)}catch(x){}}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.foco){const i=C.gen.foco.indexOf(d.foco);if(i<0)C.gen.foco.push(d.foco);else C.gen.foco.splice(i,1);return}if(e.target.tagName==='SELECT'&&(d.f||d.pi)){render()}else if('quien' in d)render()});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+  try{
+  if(f.id==='tasaForm'){const n=num($('#tasa').value);if(n<=0){toast('Escribe la tasa del día.');return}await store.set('config','general',{tasa:n,dia:today()});$('#tasa').blur();toast('Tasa guardada: '+bs(n)+' por dólar');render()}
+  else if(f.id==='fCli'){if(S.clientes.some(c=>dig(c.cedula)===dig(v.cedula))){toast('Ya existe un cliente con esa cédula.');return}const id=dig(v.cedula);if(id.length<5){toast('Escribe la cédula solo con números.');return}await store.set('clientes',id,{...v,nombre:v.nombre.trim(),cedula:id,vence:'',creado:today(),uid:''});await accNew(id);f.reset();document.activeElement.blur();toast('Cliente inscrito. Ahora registra su pago.');F.cid=id;tab='cobrar';render()}
+  else if(f.id==='fProd'){await store.add('productos',{nombre:v.nombre.trim(),costo:num(v.costo),precio:num(v.precio),stock:Math.floor(num(v.stock)),minimo:Math.floor(num(v.minimo))});f.reset();document.activeElement.blur();toast('Producto guardado.');render()}
+  }catch(x){toast('No se pudo guardar. Intenta de nuevo.')}});
+init();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+<script src="fb.js"></script>
+</body>
+</html>
