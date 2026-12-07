@@ -119,3 +119,61 @@ button.lc{cursor:pointer}button.lc:disabled{opacity:.5;cursor:default}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
 span.chk{flex:none}
+
+/* ===== Computadora: todo más amplio ===== */
+@media (min-width:900px){
+  body{font-size:17px}
+  body .app{grid-template-columns:290px minmax(0,1fr)}
+  body main{max-width:1600px;padding:26px 44px 70px;gap:24px}
+  body .top{max-width:1600px;padding:32px 44px 0}
+  body .top h1{font-size:54px}
+  body .tiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  body .tile b{font-size:48px}
+  body .panel{padding:26px}
+  body .panel h2{font-size:30px}
+  body .btn{font-size:16px;padding:10px 16px}
+  body .btn.p{font-size:18px;padding:13px 24px}
+  body main input,body main select{padding:12px 14px;font-size:17px}
+  body .item{padding:14px 0}
+  body th,body td{padding:12px 14px}
+
+  #app{background:var(--abg)}
+  .phone{max-width:1280px;padding:0 0 60px 260px}
+  .phone:has(>.lg),.phone:has(>.ob){max-width:none;padding:0}
+  .lg,.ob{align-items:center;margin-bottom:0}
+  .lg>*{width:100%;max-width:460px}
+  .lg h1{font-size:38px}
+  .ob>*{width:100%;max-width:620px}
+  .ob h1{font-size:44px}
+  .phone>.anav{position:fixed;top:0;bottom:0;left:max(0px,calc(50% - 640px));transform:none;width:240px;flex-direction:column;justify-content:flex-start;gap:6px;padding:26px 14px;border-top:0;border-right:1px solid var(--aline)}
+  .phone>.anav::before{content:"";height:74px;margin-bottom:18px;background:url(logo.png) center/contain no-repeat}
+  .phone>.anav button{flex:none;display:flex;align-items:center;gap:14px;font-size:18px;padding:14px 16px;border-radius:14px;text-align:left}
+  .phone>.anav button[aria-current="true"]{background:var(--asoft)}
+  .ah{padding:30px 36px 10px}
+  .ah b{font-size:42px}
+  .abody{padding:10px 36px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}
+  .abody>.hero,.abody>.pills,.abody>.kp,.abody>.ab,.abody>.lk,.abody>p,.abody>.lib,.abody>.ac:has(.lib),.abody>.ac:has(table),.abody>.ac:has(.bars),.abody>.ac:has(svg){grid-column:1/-1}
+  .abody>.ab{max-width:520px;justify-self:center}
+  .hero{padding:28px}
+  .hero h2{font-size:44px}
+  .lib{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .kp b{font-size:38px}
+}
+/* ===== Teléfono: todo más grande ===== */
+@media (max-width:899px){
+  #app{font-size:19px}
+  #app .ab{font-size:21px;padding:19px 20px}
+  #app .en b{font-size:20px}
+  #app .en span{font-size:16px}
+  #app .ah b{font-size:36px}
+  #app .hero h2{font-size:34px}
+  #app .anav button{font-size:14px}
+  #app .anav svg{width:29px;height:29px}
+  .lg h1{font-size:34px}
+  #app .lg label,#app .ob label{font-size:16px}
+  body main{font-size:17px}
+  body .btn{font-size:16px;padding:11px 14px}
+  body .btn.p{font-size:18px;padding:14px 18px}
+  body main input,body main select{font-size:17px;padding:13px}
+  body nav button{font-size:19px;padding:12px 14px}
+}
