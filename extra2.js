@@ -54,4 +54,21 @@ Object.assign(acts,{
   async sgLeer(id){try{await FS.doc('sugerencias/'+id).update({leida:true})}catch(e){toast('No se pudo marcar.')}},
   async sgDel(id){try{await FS.doc('sugerencias/'+id).delete()}catch(e){toast('No se pudo borrar.')}}
 });
+/* Buscador de clientes por cédula o nombre en Cobrar, Ventas y Entrenadores */
+const TA={},TAS={};
+const taSelId=k=>k==='cob'?F.cid:k==='ven'?((cliCed(V.cedula)||{}).id||''):(TAS[k]||'');
+function taList(k){const s=(TA[k]||'').trim().toLowerCase();if(!s)return '';const d=dig(s),l=S.clientes.filter(c=>c.nombre.toLowerCase().includes(s)||(d&&dig(c.cedula).includes(d))).sort((a,b)=>a.nombre.localeCompare(b.nombre)).slice(0,8);
+  return l.length?l.map(c=>'<button class="tai" data-act="taSel" data-id="'+k+'|'+c.id+'">'+av(c.nombre)+'<span><b>'+esc(c.nombre)+'</b><small>C.I. '+esc(c.cedula)+' · '+estado(c)[0]+'</small></span></button>').join(''):'<p class="empty">Nadie coincide. Si es nuevo, inscríbelo primero en Clientes.</p>'}
+function taBox(k,label){const c=cli(taSelId(k));return '<div class="f ta" style="flex:2 1 340px"><label for="ta-'+k+'">'+label+'</label>'+(c?'<div class="tasel">'+av(c.nombre)+'<span><b>'+esc(c.nombre)+'</b><small>C.I. '+esc(c.cedula)+' · '+estado(c)[0]+'</small></span><button class="btn" data-act="taClr" data-id="'+k+'">Cambiar</button></div>':'<input id="ta-'+k+'" data-ta="'+k+'" value="'+esc(TA[k]||'')+'" placeholder="Escribe la cédula o el nombre" autocomplete="off"><div class="tal" id="tal-'+k+'">'+taList(k)+'</div>')+'</div>'}
+const _vCob=views.cobrar,_vVen=views.ventas,_vEq=views.equipo;
+views.cobrar=()=>_vCob().replace(/<div class="f"><label for="p-c">Cliente<\/label><select id="p-c"[\s\S]*?<\/select><\/div>/,()=>taBox('cob','Cliente'));
+views.ventas=()=>_vVen().replace(/<div class="f"><label for="v-c">[\s\S]*?<\/div>/,()=>taBox('ven','Cliente que compra'));
+views.equipo=()=>_vEq().replace(/<div class="f"><label for="te-c">([\s\S]*?)<\/label>[\s\S]*?<\/div>/,(m,l)=>taBox('te',l.replace(' (cédula)','')));
+document.addEventListener('input',e=>{const k=e.target.dataset.ta;if(k){TA[k]=e.target.value;const b=$('#tal-'+k);if(b)b.innerHTML=taList(k)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.ta){const b=document.querySelector('#tal-'+e.target.dataset.ta+' .tai');if(b){e.preventDefault();b.click()}}});
+Object.assign(acts,{
+  taSel(x){const [k,id]=x.split('|'),c=cli(id);if(!c)return;if(k==='cob')F.cid=id;else if(k==='ven')V.cedula=c.cedula;else TAS[k]=id;TA[k]='';render()},
+  taClr(k){if(k==='cob')F.cid='';else if(k==='ven')V.cedula='';else TAS[k]='';render();setTimeout(()=>{const i=$('#ta-'+k);if(i)i.focus()},30)},
+  async teAdd(tid){const c=cli(TAS.te);if(!c){toast('Busca y elige primero al cliente.');return}try{await store.upd('clientes',c.id,{entrenador:tid});TAS.te='';toast(c.nombre+' ahora entrena con '+nomEnt(tid)+'.');render()}catch(e){toast('No se pudo agregar.')}}
+});
 render();
