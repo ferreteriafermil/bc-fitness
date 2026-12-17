@@ -54,6 +54,7 @@ function vCliente(){const c=cli(A.who.id),h=today();if(!c){A.who=null;return vLo
   if(!c.vence||c.vence<h)return '<div class="lg"><img src="logo.png" alt="BC Fitness"><h1>App bloqueada</h1><p class="hint" style="font-size:16px;color:#ddd">'+esc(c.nombre.split(' ')[0])+', '+(c.vence?'tu mensualidad venció el '+fdate(c.vence):'todavía no tienes una mensualidad activa')+'. Renueva en recepción para seguir entrenando con la app.</p><button class="ab" data-act="aSalir">Salir</button></div>';
   if(!A.me)return '<div class="abody"><p class="amut">Cargando tus datos…</p></div>';
   if(A.ob)return vOnb(c);if(A.tut!=null)return vTut();const P=A.me.per||{};
+  if(typeof vCli2==='function')return vCli2(c,P);
   const body={inicio:vHoy,rutina:vSemana,ejercicios:vLib,progreso:()=>vProg(A.me,c),foro:()=>vForo(false)}[A.tab]();
   return '<header class="ah"><div class="row" style="align-items:center;gap:12px">'+(fotoOk(P.foto)?'<img class="ava" src="'+esc(P.foto)+'" alt="">':'')+'<div><small>Hola,</small><b>'+esc(P.apodo||c.nombre.split(' ')[0])+'</b></div></div><div class="row"><button class="btn" data-act="tStart">Ayuda</button><button class="btn" data-act="aSalir">Salir</button></div></header><div class="abody">'+body+'</div>'+anav([['inicio','Hoy'],['rutina','Mi plan'],['ejercicios','Ejercicios'],['progreso','Mi avance'],['foro','Foro']])}
 
